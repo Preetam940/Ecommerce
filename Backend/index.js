@@ -4,7 +4,7 @@ import express from "express"
 const app = express()
 import cors from "cors"
 app.use(cors({
-       origin : "http://localhost:5173",
+       origin : process.env.CLIENT_URL || "http://localhost:5173",
        credentials : true
 }))
 import helmet from "helmet"
