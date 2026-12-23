@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/axiosInstance.js";
 
 export default function VerifyEmail() {
   const [otp, setOtp] = useState("");
@@ -11,13 +11,11 @@ export default function VerifyEmail() {
 
   const location = useLocation();
 
-const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyLoading, setVerifyLoading] = useState(false);
 
-const [resendLoading, setResendLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
 
-  const [resendSuccess , setResendSuccess] = useState("")
-
-
+  const [resendSuccess, setResendSuccess] = useState("");
 
   const navigate = useNavigate();
 
@@ -30,11 +28,10 @@ const [resendLoading, setResendLoading] = useState(false);
 
     setError("");
     setSuccess("");
-    setResendSuccess("")
+    setResendSuccess("");
   }
 
   async function handleSubmit(e) {
-
     setError("");
     setResendSuccess("");
     e.preventDefault();
@@ -46,13 +43,10 @@ const [resendLoading, setResendLoading] = useState(false);
 
     setVerifyLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:8000/api/auth/verify-email",
-        {
-          email: location.state.email,
-          otp: otp,
-        },
-      );
+      const response = await api.post("/api/auth/verify-email", {
+        email: location.state.email,
+        otp: otp,
+      });
 
       setSuccess(response.data.message);
 
@@ -71,33 +65,26 @@ const [resendLoading, setResendLoading] = useState(false);
   }
 
   async function handleResendOTP() {
-      
-      setError("")
-      setResendSuccess("")
-      setResendLoading(true);
+    setError("");
+    setResendSuccess("");
+    setResendLoading(true);
 
-        try{
-                 const response = await axios.post("http://localhost:8000/api/auth/resend-otp",{
-                   email : location.state.email
-                 })
+    try {
+      const response = await api.post("/api/auth/resend-otp", {
+        email: location.state.email,
+      });
 
-                 setResendSuccess(response.data.message)
-                 setOtp("")
-        }
-        catch(err)
-        {
-             if (err.response) 
-              {
-                  setError(err.response.data.message || "Error");
-              } else {
-              setError("Network error. Please try again.");
-             }
-        }
-        finally
-        {
-                 
-           setResendLoading(false);
-        }
+      setResendSuccess(response.data.message);
+      setOtp("");
+    } catch (err) {
+      if (err.response) {
+        setError(err.response.data.message || "Error");
+      } else {
+        setError("Network error. Please try again.");
+      }
+    } finally {
+      setResendLoading(false);
+    }
   }
 
   return (
@@ -141,11 +128,13 @@ const [resendLoading, setResendLoading] = useState(false);
               {verifyLoading ? "Verifying..." : "Verify OTP"}
             </button>
 
-            <button   disabled={resendLoading}
-              type="button" onClick={handleResendOTP}
+            <button
+              disabled={resendLoading}
+              type="button"
+              onClick={handleResendOTP}
               className="w-full rounded-md bg-gray-500 px-4 py-3 font-semibold text-white transition hover:bg-gray-600 cursor-pointer"
             >
-             {resendLoading ? "Sending OTP..." : "Resend OTP"}
+              {resendLoading ? "Sending OTP..." : "Resend OTP"}
             </button>
           </div>
         </div>

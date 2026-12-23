@@ -2,7 +2,7 @@ import axios from "axios";
 
 async function refreshAccessToken() {
     return axios.post(
-        "http://localhost:8000/api/auth/refresh-token",
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/refresh-token`,
         {},
         { withCredentials: true }
     );

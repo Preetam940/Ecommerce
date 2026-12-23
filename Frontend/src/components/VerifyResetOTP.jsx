@@ -1,10 +1,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/axiosInstance.js";
 
 export default function VerifyResetOTP() {
-
- 
   const [otp, setOtp] = useState("");
 
   const [error, setError] = useState("");
@@ -13,8 +11,8 @@ export default function VerifyResetOTP() {
 
   const location = useLocation();
 
-  const email = location.state?.email
-const [verifyLoading, setVerifyLoading] = useState(false);
+  const email = location.state?.email;
+  const [verifyLoading, setVerifyLoading] = useState(false);
 
   const navigate = useNavigate();
 
@@ -30,7 +28,6 @@ const [verifyLoading, setVerifyLoading] = useState(false);
   }
 
   async function handleSubmit(e) {
-
     setError("");
     e.preventDefault();
 
@@ -41,13 +38,10 @@ const [verifyLoading, setVerifyLoading] = useState(false);
 
     setVerifyLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:8000/api/auth/verify-reset-otp",
-        {
-          email: email,
-          otp: otp,
-        },
-      {withCredentials : true});
+      const response = await api.post("/api/auth/verify-reset-otp", {
+        email: email,
+        otp: otp,
+      });
 
       setSuccess(response.data.message);
 
@@ -65,23 +59,17 @@ const [verifyLoading, setVerifyLoading] = useState(false);
     }
   }
 
-
-
   return (
     <form onSubmit={handleSubmit}>
       <div className="flex min-h-[80vh] items-center justify-center px-4">
         <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-lg bg-white p-6 shadow-md">
-          <h1 className="text-2xl font-bold text-gray-800">
-            Verify Your OTP
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-800">Verify Your OTP</h1>
 
           <p className="text-center text-sm text-gray-500">
             Enter the 6-digit OTP sent to your email.
           </p>
 
-          <p className="text-center text-sm text-gray-500">
-            {email}
-          </p>
+          <p className="text-center text-sm text-gray-500">{email}</p>
 
           <input
             value={otp}
@@ -96,7 +84,6 @@ const [verifyLoading, setVerifyLoading] = useState(false);
           {error && <p className="text-red-500">{error}</p>}
 
           {success && <p className="text-blue-500">{success}</p>}
-
 
           <div className="flex w-full gap-3">
             <button
