@@ -1,0 +1,30 @@
+import mongoose from "mongoose";
+
+const emailSchema = new mongoose.Schema({
+       
+        userId : {
+              type : mongoose.Schema.Types.ObjectId,
+              ref : "User",
+              required : true,
+              unique : true
+        },
+        otpHash :{
+               type : String,
+               required : true
+        },
+        expiresAt : {
+              type : Date,
+              required : true
+        },
+        attempts : {
+              type : Number ,
+              default : 0
+        }
+        
+},{timestamps : true})
+
+emailSchema.index({ expiresAt : 1 }, { expireAfterSeconds : 0 })
+
+const emailModel = mongoose.model("EmailOTP",emailSchema)
+
+export default emailModel
